@@ -1,23 +1,30 @@
-use std::{collections::HashMap, hash::Hash, sync::LazyLock};
+use std::{collections::HashMap, iter::repeat_n};
 
 const INPUT: &str = include_str!("input.txt");
 
-static PATTERN: LazyLock<HashMap<char, i64>> =
-    LazyLock::new(|| HashMap::from([('r', 0), ('o', 1), ('y', 2), ('g', 3), ('b', 4), ('v', 5)]));
+fn color_index(ch: char) -> i64 {
+    match ch {
+        'r' => 0,
+        'o' => 1,
+        'y' => 2,
+        'g' => 3,
+        'b' => 4,
+        'v' => 5,
+        _ => panic!("unexpected color: {ch}"),
+    }
+}
 
 fn part1(input: &str) -> i64 {
     let mut curr_state = 'r';
     let mut total_dist = 0;
     for ch in input.chars() {
-        let pattern_size: i64 = PATTERN.len().try_into().expect("usize too big");
+        let pattern_size: i64 = 6;
 
-        let curr_loc = PATTERN[&curr_state];
-        let next_loc = PATTERN[&ch];
+        let curr_loc = color_index(curr_state);
+        let next_loc = color_index(ch);
 
-        let dist = if next_loc < curr_loc {
+        let dist = if next_loc <= curr_loc {
             pattern_size + next_loc - curr_loc
-        } else if next_loc == curr_loc {
-            pattern_size
         } else {
             next_loc - curr_loc
         };
@@ -30,21 +37,17 @@ fn part1(input: &str) -> i64 {
 
 fn part2(input: &str) -> i64 {
     // Greedily order the input.
-    let mut counter: HashMap<char, i64> = HashMap::new();
+    let mut counter: HashMap<char, usize> = HashMap::new();
     for ch in input.chars() {
-        let count = counter.entry(ch).or_insert(0);
-        *count += 1;
+        *counter.entry(ch).or_default() += 1;
     }
 
-    let pattern = "rvbgyo";
-    let mut final_str = String::new();
-    for ch in pattern.chars() {
-        let count = counter.entry(ch).or_default();
-        let s = String::from(ch).repeat((*count).try_into().unwrap_or(0));
-        final_str.push_str(&s);
+    let mut final_str = String::with_capacity(input.len());
+    for ch in "rvbgyo".chars() {
+        let count = counter.get(&ch).copied().unwrap_or(0);
+        final_str.extend(repeat_n(ch, count));
     }
 
-    println!("{final_str}");
     part1(&final_str)
 }
 

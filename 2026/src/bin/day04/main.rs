@@ -4,7 +4,7 @@ const INPUT: &str = include_str!("input.txt");
 fn verify_length_p(s: &str, p: usize) -> bool {
     let n = s.len();
     if p >= n {
-        return true
+        return true;
     }
 
     let mut letter_map = vec![' '; p];
@@ -13,7 +13,7 @@ fn verify_length_p(s: &str, p: usize) -> bool {
             continue;
         }
 
-        let my_idx = i%p;
+        let my_idx = i % p;
 
         if letter_map[my_idx] == ' ' || letter_map[my_idx] == ch {
             letter_map[my_idx] = ch;
@@ -33,7 +33,7 @@ fn get_length_p(s: &str) -> usize {
             return i;
         }
     }
-    return n
+    return n;
 }
 
 fn part1(input: &str) -> i64 {
